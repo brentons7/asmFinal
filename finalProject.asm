@@ -3,9 +3,10 @@
 ;
 ; Created: 12/1/2026 1:43:00 PM
 ; Author : Diego, Nelson, Brenton
-;
+; Desc   : main file for our final assemby project: a traffic light crosswalk system
 
-
+; vector table
+;------------------------------------------
 .org 0x0000                   
           JMP       main
 
@@ -14,6 +15,8 @@
 
 .org      INT_VECTORS_SIZE
 
+; main program
+;-------------------------------------------
 main:
           LDI       R16, HIGH(RAMEND)             ;initialize stack
           OUT       SPH, R16
@@ -44,6 +47,8 @@ main:
 
           SEI                                     ;enable global interrupts
 
+; state machine
+;-------------------------------------------
 green:
           LDI       R16, 0                        ;stop timer
           STS       TCCR1B, R16
@@ -100,8 +105,9 @@ wait_clearance:
 
           RJMP      green                         ;return to green and wait for button
 
-
-timer_isr:
+; timer ISR
+;-------------------------------------------
+timer_isr:                                        ; R18 is used as shared seconds counter
           PUSH      R16                           ;save original value of R16
           IN        R16, SREG                     ;copy status register into R16
           PUSH      R16                           ;save status flags on stack
